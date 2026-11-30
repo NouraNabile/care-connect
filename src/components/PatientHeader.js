@@ -6,7 +6,7 @@ import Avatar from './Avatar';
 import { COLORS } from '../constants/theme';
 
 // Dark green header with back arrow, avatar, name and call / menu icons
-export default function PatientHeader({ name, subtitle, initials, onBack }) {
+export default function PatientHeader({ name, subtitle, initials, onBack, onCall }) {
   return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.green }}>
       <View style={styles.row}>
@@ -20,7 +20,9 @@ export default function PatientHeader({ name, subtitle, initials, onBack }) {
           <Text style={styles.name}>{name}</Text>
           <Text style={styles.sub}>{subtitle}</Text>
         </View>
-        <Ionicons name="call-outline" size={20} color={COLORS.white} style={{ marginRight: 14 }} />
+        <TouchableOpacity onPress={onCall} hitSlop={10} style={{ marginRight: 14 }}>
+          <Ionicons name="call-outline" size={20} color={COLORS.white} />
+        </TouchableOpacity>
         <Ionicons name="ellipsis-vertical" size={20} color={COLORS.white} />
       </View>
     </SafeAreaView>

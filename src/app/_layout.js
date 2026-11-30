@@ -1,5 +1,10 @@
 import { Stack } from 'expo-router';
+import { NotesProvider } from '../context/NotesContext';
 
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />;
+  return (
+    <NotesProvider>
+      <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
+    </NotesProvider>
+  );
 }

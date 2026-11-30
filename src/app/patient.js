@@ -30,6 +30,7 @@ export default function Patient() {
         initials={PATIENT.initials}
         subtitle={`${PATIENT.gender} • ${PATIENT.age} Years`}
         onBack={() => router.back()}
+        onCall={() => router.push('/call')}
       />
 
       <View style={styles.body}>

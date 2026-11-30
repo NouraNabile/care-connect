@@ -8,7 +8,6 @@ import StatusBadge from '../components/StatusBadge';
 import VitalBox from '../components/VitalBox';
 import EmptyState from '../components/EmptyState';
 import PrimaryButton from '../components/PrimaryButton';
-import NoteModal from '../components/NoteModal';
 import { COLORS } from '../constants/theme';
 import { PATIENT, getVisit } from '../data/mock';
 
@@ -22,8 +21,7 @@ export default function Visit() {
 
   const [tab, setTab] = useState('Overview');
   const [sub, setSub] = useState('Diagnosis');
-  const [note, setNote] = useState(visit.quickNote || '');
-  const [noteOpen, setNoteOpen] = useState(false);
+  const [note] = useState(visit.quickNote || '');
 
   const endVisit = () => router.replace({ pathname: '/visit-completed', params: { id: visit.id } });
 
@@ -99,6 +97,11 @@ export default function Visit() {
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>Notes</Text>
                 <Text style={styles.value}>{note || 'No notes yet'}</Text>
+                <TouchableOpacity onPress={() => router.push('/notes')} style={{ marginTop: 12 }}>
+                  <Text style={{ color: COLORS.gold, fontSize: 12, fontWeight: '700' }}>
+                    View all notes
+                  </Text>
+                </TouchableOpacity>
               </View>
             )}
           </ScrollView>
@@ -109,18 +112,9 @@ export default function Visit() {
 
       <View style={{ flex: 1 }} />
       <SafeAreaView edges={['bottom']} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-        <PrimaryButton title="Add Note" onPress={() => setNoteOpen(true)} />
+        <PrimaryButton title="Add Note" onPress={() => router.push('/add-note')} />
       </SafeAreaView>
 
-      <NoteModal
-        visible={noteOpen}
-        initialValue={note}
-        onClose={() => setNoteOpen(false)}
-        onSave={(t) => {
-          setNote(t);
-          setNoteOpen(false);
-        }}
-      />
     </View>
   );
 }
