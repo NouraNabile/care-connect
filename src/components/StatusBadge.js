@@ -6,6 +6,7 @@ const MAP = {
   'In Session': { bg: COLORS.greenLight, fg: COLORS.green },
   Waiting: { bg: COLORS.orangeLight, fg: COLORS.orange },
   Completed: { bg: COLORS.completedLight, fg: COLORS.completed },
+  Upcoming: { bg: '#E3EEFB', fg: '#1F5FA8' },
 };
 
 export default function StatusBadge({ status, uppercase = false }) {

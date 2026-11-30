@@ -59,3 +59,14 @@ export const VISITS = [
 ];
 
 export const getVisit = (id) => VISITS.find((v) => v.id === id) || VISITS[0];
+
+export const VISIT_TYPES = ['Follow Up', 'Consultation (New)'];
+
+export const TIME_SLOTS = [
+  { id: 's1', start: '09:00 AM', end: '09:30 AM' },
+  { id: 's2', start: '09:30 AM', end: '10:00 AM' },
+  { id: 's3', start: '10:30 AM', end: '11:00 AM' },
+  { id: 's4', start: '11:00 AM', end: '11:30 AM' },
+  { id: 's5', start: '02:00 PM', end: '02:30 PM' },
+  { id: 's6', start: '03:30 PM', end: '04:00 PM' },
+];

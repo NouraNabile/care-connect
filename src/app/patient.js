@@ -1,27 +1,32 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import PatientHeader from '../components/PatientHeader';
 import TabBar from '../components/TabBar';
 import InfoRow from '../components/InfoRow';
 import VisitCard from '../components/VisitCard';
 import EmptyState from '../components/EmptyState';
 import { COLORS } from '../constants/theme';
-import { PATIENT, VISITS } from '../data/mock';
+import { useVisits } from '../context/VisitsContext';
+import { PATIENT } from '../data/mock';
 
 const TABS = ['Overview', 'Visits', 'History', 'Investigation'];
 
 export default function Patient() {
   const router = useRouter();
-  const [tab, setTab] = useState('Overview');
-  const lastCompleted = VISITS.find((v) => v.status === 'Completed');
+  const { tab: tabParam } = useLocalSearchParams();
+  const { visits } = useVisits();
+  const [tab, setTab] = useState(TABS.includes(tabParam) ? tabParam : 'Overview');
+  const lastCompleted = visits.find((v) => v.status === 'Completed');
 
-  const openVisit = (v) =>
+  const openVisit = (v) => {
+    if (v.status === 'Upcoming') return; // TODO: open upcoming visit details
     router.push({
       pathname: v.status === 'In Session' ? '/visit' : '/visit-completed',
       params: { id: v.id },
     });
+  };
 
   return (
     <View style={styles.screen}>
@@ -59,7 +64,7 @@ export default function Patient() {
               <View style={styles.statsRow}>
                 <View style={[styles.stat, { marginRight: 10 }]}>
                   <Text style={styles.statLabel}>Total Visits</Text>
-                  <Text style={styles.statValue}>{VISITS.length}</Text>
+                  <Text style={styles.statValue}>{visits.filter((v) => v.status !== 'Upcoming').length}</Text>
                 </View>
                 <View style={styles.stat}>
                   <Text style={styles.statLabel}>Last Visit</Text>
@@ -73,13 +78,22 @@ export default function Patient() {
             <>
               <View style={[styles.sectionRow, { marginBottom: 14 }]}>
                 <Text style={styles.section}>Visits History</Text>
-                <TouchableOpacity style={styles.newBtn} activeOpacity={0.85}>
+                <TouchableOpacity
+                  style={styles.newBtn}
+                  activeOpacity={0.85}
+                  onPress={() => router.push('/new-visit')}
+                >
                   <Ionicons name="add" size={14} color={COLORS.white} />
                   <Text style={styles.newText}> New Visit</Text>
                 </TouchableOpacity>
               </View>
-              {VISITS.map((v) => (
-                <VisitCard key={v.id} visit={v} onPress={() => openVisit(v)} />
+              {visits.map((v) => (
+                <VisitCard
+                  key={v.id}
+                  visit={v}
+                  onPress={() => openVisit(v)}
+                  onEditDate={() => router.push('/new-visit')}
+                />
               ))}
             </>
           )}
