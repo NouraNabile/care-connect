@@ -16,6 +16,7 @@ export default function Login() {
 
   const handleLogin = () => {
     // TODO: connect your login API here
+    router.replace('/schedule');
   };
 
   return (

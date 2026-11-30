@@ -7,6 +7,14 @@ export const COLORS = {
   placeholder: '#9AA39C',
   error: '#C0392B',
   white: '#FFFFFF',
+  bg: '#F6F7F6',
+  card: '#FFFFFF',
+  cardBorder: '#E5E8E6',
+  muted: '#6B7280',
+  orange: '#F28B30',
+  orangeLight: '#FDECD8',
+  completed: '#1E7B3E',
+  completedLight: '#DFF3E6',
 };
 
 export const SPACING = {

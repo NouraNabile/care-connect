@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { COLORS, RADIUS } from '../constants/theme';
 
-export default function PrimaryButton({ title, onPress, disabled = false, style }) {
+export default function PrimaryButton({ title, onPress, disabled = false, style, textStyle }) {
   return (
     <TouchableOpacity
       style={[styles.button, disabled && styles.disabled, style]}
@@ -10,7 +10,7 @@ export default function PrimaryButton({ title, onPress, disabled = false, style 
       disabled={disabled}
       activeOpacity={0.85}
     >
-      <Text style={styles.text}>{title}</Text>
+      <Text style={[styles.text, textStyle]}>{title}</Text>
     </TouchableOpacity>
   );
 }
