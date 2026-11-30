@@ -14,3 +14,14 @@ export const parseDate = (str) => {
 };
 
 export const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+// Date -> '10:30 AM'
+export const formatTime = (d) =>
+  d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+// ISO string from the API -> '22 Aug 2026'
+// New (API-shaped) data keeps ISO dates; formatting happens only at display time.
+export const formatISODate = (iso) => formatDate(new Date(iso));
+
+// 1229 (KB) -> '1.2 MB', 320 -> '320 KB'
+export const formatSize = (kb) => (kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`);

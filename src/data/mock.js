@@ -70,3 +70,32 @@ export const TIME_SLOTS = [
   { id: 's5', start: '02:00 PM', end: '02:30 PM' },
   { id: 's6', start: '03:30 PM', end: '04:00 PM' },
 ];
+
+// ---------------------------------------------------------------------------
+// Patient history + investigations.
+// Shaped like a REAL API response: ISO dates, enum-like `type`, sizes in KB.
+// The UI formats dates/sizes at display time (see utils/date.js).
+// `title` is the label text exactly as it appears in the Figma design.
+// ---------------------------------------------------------------------------
+export const HISTORY = [
+  { id: 'h1', type: 'startVisit', title: 'Start Visit Date', value: '2026-08-22', valueKind: 'date' },
+  { id: 'h2', type: 'medication', title: 'medication', value: 'Pain reduced, slight swelling remains.' },
+  { id: 'h3', type: 'chronic', title: 'Ch.D', value: 'Diabetes Mellitus (Type 2)' },
+  { id: 'h4', type: 'sensitivity', title: 'Sensitivity', value: 'Penicillin' },
+  { id: 'h5', type: 'diagnosis', title: 'Diagnosis', value: 'Dental Abscess - Follow up' },
+  { id: 'h6', type: 'nextVisit', title: 'Next Visit Date', value: '2026-08-29', valueKind: 'date' },
+  { id: 'h7', type: 'treatment', title: 'TTT', value: 'Continue Amoxicillin, Review after 2 weeks' },
+];
+
+// thumbnailUrl is null in the mock -> the UI shows a placeholder.
+// With the real backend it will be a URL and <Image> renders it.
+export const INVESTIGATIONS = {
+  rays: [
+    { id: 'r1', name: 'Chest X-Ray', kind: 'image', format: 'JPG', sizeKb: 1229, uploadedBy: 'patient', uploadedAt: '2026-08-22T09:30:00Z', thumbnailUrl: null },
+    { id: 'r2', name: 'Knee X-ray', kind: 'image', format: 'JPG', sizeKb: 890, uploadedBy: 'patient', uploadedAt: '2026-08-18T14:10:00Z', thumbnailUrl: null },
+  ],
+  labs: [
+    { id: 'l1', name: 'CBC Report.pdf', kind: 'pdf', format: 'PDF', sizeKb: 320, uploadedBy: 'patient', uploadedAt: '2026-08-22T14:12:00Z', thumbnailUrl: null },
+    { id: 'l2', name: 'Liver Function', kind: 'pdf', format: 'PDF', sizeKb: 410, uploadedBy: 'patient', uploadedAt: '2026-08-20T09:35:00Z', thumbnailUrl: null },
+  ],
+};

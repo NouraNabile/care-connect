@@ -6,7 +6,8 @@ import PatientHeader from '../components/PatientHeader';
 import TabBar from '../components/TabBar';
 import InfoRow from '../components/InfoRow';
 import VisitCard from '../components/VisitCard';
-import EmptyState from '../components/EmptyState';
+import HistoryTab from '../components/HistoryTab';
+import InvestigationTab from '../components/InvestigationTab';
 import { COLORS } from '../constants/theme';
 import { useVisits } from '../context/VisitsContext';
 import { PATIENT } from '../data/mock';
@@ -41,6 +42,11 @@ export default function Patient() {
       <View style={styles.body}>
         <TabBar tabs={TABS} active={tab} onChange={setTab} />
 
+        {/* History / Investigation manage their own scrolling + loading state */}
+        {tab === 'History' && <HistoryTab patientId={PATIENT.id} />}
+        {tab === 'Investigation' && <InvestigationTab patient={PATIENT} />}
+
+        {(tab === 'Overview' || tab === 'Visits') && (
         <ScrollView contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
           {tab === 'Overview' && (
             <>
@@ -98,10 +104,8 @@ export default function Patient() {
             </>
           )}
 
-          {(tab === 'History' || tab === 'Investigation') && (
-            <EmptyState text={`${tab} will appear here`} />
-          )}
         </ScrollView>
+        )}
       </View>
     </View>
   );
