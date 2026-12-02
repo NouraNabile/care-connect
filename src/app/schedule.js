@@ -40,7 +40,7 @@ export default function Schedule() {
         )}
       />
 
-      <TouchableOpacity style={styles.fab} activeOpacity={0.85} onPress={() => router.push('/new-visit')}>
+      <TouchableOpacity style={styles.fab} activeOpacity={0.85} onPress={() => router.push('/patient-file')}>
         <Ionicons name="add" size={28} color={COLORS.white} />
       </TouchableOpacity>
 

@@ -4,15 +4,28 @@ import { COLORS } from '../constants/theme';
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// 47 : 59 : 48 with HOURS / MINUTES / SECONDS labels, counting down to `expiresAt`
-// (ISO string from the API). Remaining time is always computed from the real
-// expiry timestamp, never decremented by hand - so it stays correct if the app
-// goes to the background. `size` lets the same component fit the sheet and the details screen.
-export default function Countdown({ expiresAt, onExpire, size = 28, align = 'center' }) {
-  const calc = () => Math.max(0, new Date(expiresAt).getTime() - Date.now());
+function Unit({ value, label, size }) {
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <Text style={[styles.num, { fontSize: size }]}>{pad(value)}</Text>
+      <Text style={styles.label}>{label}</Text>
+    </View>
+  );
+}
+
+// HH : MM : SS with HOURS / MINUTES / SECONDS labels.
+//   expiresAt  ISO string from the API -> live countdown. The remaining time is ALWAYS
+//              computed from this timestamp (never decremented by hand), so it stays
+//              correct when the app goes to the background.
+//   staticMs   a fixed duration that does NOT tick (the "Link will expire in 48:00:00" preview).
+//   size       digit size, so the same component fits the sheet and the details screen.
+export default function Countdown({ expiresAt, staticMs, onExpire, size = 28, align = 'center' }) {
+  const calc = () =>
+    staticMs != null ? staticMs : Math.max(0, new Date(expiresAt).getTime() - Date.now());
   const [left, setLeft] = useState(calc);
 
   useEffect(() => {
+    if (staticMs != null) return undefined;
     const tick = () => {
       const ms = calc();
       setLeft(ms);
@@ -25,26 +38,19 @@ export default function Countdown({ expiresAt, onExpire, size = 28, align = 'cen
     tick();
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expiresAt]);
+  }, [expiresAt, staticMs]);
 
   const h = Math.floor(left / 3600000);
   const m = Math.floor((left % 3600000) / 60000);
   const s = Math.floor((left % 60000) / 1000);
 
-  const Unit = ({ value, label }) => (
-    <View style={{ alignItems: 'center' }}>
-      <Text style={[styles.num, { fontSize: size }]}>{pad(value)}</Text>
-      <Text style={styles.label}>{label}</Text>
-    </View>
-  );
-
   return (
     <View style={[styles.row, { justifyContent: align === 'left' ? 'flex-start' : 'center' }]}>
-      <Unit value={h} label="HOURS" />
+      <Unit value={h} label="HOURS" size={size} />
       <Text style={[styles.colon, { fontSize: size * 0.6 }]}>:</Text>
-      <Unit value={m} label="MINUTES" />
+      <Unit value={m} label="MINUTES" size={size} />
       <Text style={[styles.colon, { fontSize: size * 0.6 }]}>:</Text>
-      <Unit value={s} label="SECONDS" />
+      <Unit value={s} label="SECONDS" size={size} />
     </View>
   );
 }

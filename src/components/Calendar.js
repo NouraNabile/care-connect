@@ -10,7 +10,8 @@ const WEEK = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 // Replace isBusy with your own availability data from the API.
 const isBusy = (d) => d.getDay() === 5;
 
-export default function Calendar({ selected, onSelect, minDate }) {
+// disableBusy=false lets every day be picked (history dates); showLegend=false hides Busy/Free.
+export default function Calendar({ selected, onSelect, minDate, disableBusy = true, showLegend = true }) {
   const min = startOfDay(minDate);
   const start = selected || min;
   const [view, setView] = useState({ y: start.getFullYear(), m: start.getMonth() });
@@ -53,7 +54,7 @@ export default function Calendar({ selected, onSelect, minDate }) {
       <View style={styles.grid}>
         {cells.map((d, i) => {
           if (!d) return <View key={'b' + i} style={styles.cell} />;
-          const disabled = d < min || isBusy(d);
+          const disabled = d < min || (disableBusy && isBusy(d));
           const on = selected && d.getTime() === startOfDay(selected).getTime();
           return (
             <TouchableOpacity
@@ -79,12 +80,14 @@ export default function Calendar({ selected, onSelect, minDate }) {
         })}
       </View>
 
+      {showLegend && (
       <View style={styles.legend}>
         <View style={[styles.legendDot, { backgroundColor: '#C9CDCB' }]} />
         <Text style={styles.legendText}>Busy</Text>
         <View style={[styles.legendDot, { backgroundColor: COLORS.green, marginLeft: 14 }]} />
         <Text style={styles.legendText}>Free</Text>
       </View>
+      )}
     </View>
   );
 }

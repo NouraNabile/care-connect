@@ -4,25 +4,18 @@ import { Ionicons } from '@expo/vector-icons';
 import PrimaryButton from './PrimaryButton';
 import Countdown from './Countdown';
 import { COLORS } from '../constants/theme';
+import { CHANNELS, channelDestination } from '../utils/links';
 
-const CHANNELS = {
-  whatsapp: { label: 'WhatsApp', icon: 'logo-whatsapp', color: '#25D366' },
-  sms: { label: 'SMS', icon: 'chatbubble-outline', color: COLORS.muted },
-};
-
-// '0100 123 4567' -> '+20 100 123 4567'
-const intl = (phone = '') => '+20 ' + phone.replace(/^0/, '');
-
-// Bottom sheet "Link Sent Successfully!". `link` is exactly what the service returned.
+// Bottom sheet "Link Sent Successfully!". `link` is exactly what the service returned,
+// so it shows the real expiry and channel (WhatsApp, SMS, Email or Copy Link).
 export default function LinkSentModal({ visible, link, patientName, onViewLinks }) {
   if (!link) return null;
-  const ch = CHANNELS[link.channel] || CHANNELS.sms;
+  const ch = CHANNELS[link.channel] || CHANNELS.copy;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onViewLinks}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
-          {/* double ring check, same as the other success screens */}
           <View style={styles.checkOuter}>
             <View style={styles.checkInner}>
               <Ionicons name="checkmark" size={26} color={COLORS.white} />
@@ -45,13 +38,15 @@ export default function LinkSentModal({ visible, link, patientName, onViewLinks 
             <View style={{ marginLeft: 10 }}>
               <Text style={styles.sentLabel}>Sent via</Text>
               <Text style={styles.sentValue}>{ch.label}</Text>
-              <Text style={styles.sentPhone}>{intl(link.phone)}</Text>
+              <Text style={styles.sentPhone}>{channelDestination(link)}</Text>
             </View>
           </View>
 
+          {/* wording copied from the Figma design */}
           <View style={styles.infoBox}>
             <Text style={styles.infoText}>
-              The patient can upload Rays or Labs using this link before it expires.
+              The patient can upload Rays or Labs using this link. The link will be expired automatically
+              after 48 hours.
             </Text>
           </View>
 

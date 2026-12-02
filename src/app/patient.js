@@ -7,6 +7,7 @@ import TabBar from '../components/TabBar';
 import InfoRow from '../components/InfoRow';
 import VisitCard from '../components/VisitCard';
 import HistoryTab from '../components/HistoryTab';
+import { callNumber } from '../utils/phone';
 import InvestigationTab from '../components/InvestigationTab';
 import { COLORS } from '../constants/theme';
 import { useVisits } from '../context/VisitsContext';
@@ -36,7 +37,7 @@ export default function Patient() {
         initials={PATIENT.initials}
         subtitle={`${PATIENT.gender} • ${PATIENT.age} Years`}
         onBack={() => router.back()}
-        onCall={() => router.push('/call')}
+        onCall={() => callNumber(PATIENT.phone)}
       />
 
       <View style={styles.body}>

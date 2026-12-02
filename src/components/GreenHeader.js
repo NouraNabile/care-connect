@@ -4,21 +4,27 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../constants/theme';
 
-// Dark green header: back arrow + title
-export default function GreenHeader({ title, onBack }) {
+// Dark green top bar used by the detail screens: [back] title [right action].
+// `right` is any node (e.g. a download icon button); without it a spacer keeps the title centered.
+export default function GreenHeader({ title, onBack, right }) {
   return (
-    <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.green }}>
+    <SafeAreaView edges={['top']} style={styles.wrap}>
       <View style={styles.row}>
-        <TouchableOpacity onPress={onBack} hitSlop={10}>
-          <Ionicons name="arrow-back" size={22} color={COLORS.white} />
+        <TouchableOpacity onPress={onBack} hitSlop={10} style={styles.side}>
+          <Ionicons name="arrow-back" size={20} color={COLORS.white} />
         </TouchableOpacity>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
+        <View style={[styles.side, { alignItems: 'flex-end' }]}>{right}</View>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 },
-  title: { marginLeft: 14, color: COLORS.white, fontSize: 16, fontWeight: '700' },
+  wrap: { backgroundColor: COLORS.green },
+  row: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
+  side: { width: 32 },
+  title: { flex: 1, textAlign: 'center', fontSize: 14, fontWeight: '700', color: COLORS.white },
 });

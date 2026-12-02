@@ -17,11 +17,26 @@ export const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDa
 
 // Date -> '10:30 AM'
 export const formatTime = (d) =>
-  d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(/\u202f/g, ' ');
 
 // ISO string from the API -> '22 Aug 2026'
 // New (API-shaped) data keeps ISO dates; formatting happens only at display time.
-export const formatISODate = (iso) => formatDate(new Date(iso));
+// Date-only strings ('2026-08-22') are parsed as LOCAL dates, so the day never shifts with the timezone.
+const parseISO = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(iso);
+};
+export const formatISODate = (iso) => formatDate(parseISO(iso));
+
+// Date -> '2026-08-22' (local day). This is the value sent to / received from the API for date-only fields.
+export const toYMD = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // 1229 (KB) -> '1.2 MB', 320 -> '320 KB'
 export const formatSize = (kb) => (kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`);
+
+// ISO string -> '10:30 AM'
+export const formatISOTime = (iso) => formatTime(new Date(iso));
+
+// ISO string -> '22 Aug 2026 · 10:30 AM'
+export const formatISODateTime = (iso) => `${formatISODate(iso)} · ${formatISOTime(iso)}`;

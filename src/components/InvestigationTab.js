@@ -1,34 +1,73 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, Alert, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter, useFocusEffect } from 'expo-router';
 import InvestigationSection from './InvestigationSection';
+import SentLinksSection from './SentLinksSection';
+import SendLinkModal from './SendLinkModal';
 import LinkSentModal from './LinkSentModal';
 import PrimaryButton from './PrimaryButton';
 import { LoadingState, ErrorState } from './StateViews';
 import { useAsync } from '../hooks/useAsync';
-import { getInvestigations, sendInvestigationLink } from '../services/investigationsService';
+import { getInvestigations, downloadFile } from '../services/investigationsService';
+import { sendLink, getPatientLinks } from '../services/linksService';
+import { copyText } from '../utils/clipboard';
 import { COLORS } from '../constants/theme';
 
-// "Investigation" tab: Rays + Labs lists and the pinned "Send Link to Patient" button.
+// "Investigation" tab: Rays + Labs, Sent Links, and the pinned "Send Link to Patient" button.
 export default function InvestigationTab({ patient }) {
+  const router = useRouter();
   const { data, loading, error, reload } = useAsync(() => getInvestigations(patient.id), [patient.id]);
+  const links = useAsync(() => getPatientLinks(patient.id), [patient.id]);
 
+  // Coming back from the link details screen (cancelled / resent) refreshes the list.
+  useFocusEffect(
+    useCallback(() => {
+      links.reload();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [patient.id])
+  );
+
+  const [showSend, setShowSend] = useState(false); // channel + note modal
   const [sending, setSending] = useState(false);
-  const [sentLink, setSentLink] = useState(null); // result of the POST; non-null => modal visible
+  const [sentLink, setSentLink] = useState(null); // result of the POST; non-null => success sheet
 
-  const handleSend = async () => {
+  const handleSend = async ({ channel, note }) => {
     setSending(true);
     try {
-      const link = await sendInvestigationLink(patient.id, {
-        channel: 'whatsapp',
+      const link = await sendLink(patient.id, {
+        channel,
         phone: patient.phone,
+        email: patient.email,
+        note,
       });
+      if (channel === 'copy') await copyText(link.url);
+      setShowSend(false);
       setSentLink(link);
+      links.reload();
     } catch (e) {
-      Alert.alert('Could not send link', 'Please check your connection and try again.');
+      Alert.alert('Could not send link', e?.message || 'Please check your connection and try again.');
     } finally {
       setSending(false); // always re-enable the button
+    }
+  };
+
+  const openLink = (id) => router.push({ pathname: '/investigation-link', params: { id } });
+
+  // View opens the viewer with the whole section's file ids so it can page between them.
+  const handleView = (file, files) =>
+    router.push({
+      pathname: '/file-viewer',
+      params: { ids: files.map((f) => f.id).join(','), index: String(files.findIndex((f) => f.id === file.id)) },
+    });
+
+  const handleDownload = async (file) => {
+    try {
+      await downloadFile(file);
+      Alert.alert('Download started', file.name);
+    } catch (e) {
+      Alert.alert('Download failed', 'Please try again.');
     }
   };
 
@@ -44,27 +83,33 @@ export default function InvestigationTab({ patient }) {
             <Ionicons name="flask-outline" size={15} color={COLORS.text} />
             <Text style={styles.title}>Investigation</Text>
           </View>
-          {/* TODO (step 3): onView opens the file viewer screen, onDownload saves the file */}
-          <InvestigationSection title="Rays" files={data.rays} />
-          <InvestigationSection title="Labs" files={data.labs} />
+          <InvestigationSection title="Rays" files={data.rays} onView={handleView} onDownload={handleDownload} />
+          <InvestigationSection title="Labs" files={data.labs} onView={handleView} onDownload={handleDownload} />
+          <SentLinksSection links={links.data} onPress={(l) => openLink(l.id)} />
         </ScrollView>
       )}
 
       <SafeAreaView edges={['bottom']} style={styles.footer}>
-        <PrimaryButton
-          title={sending ? 'Sending...' : 'Send Link to Patient'}
-          icon="link-outline"
-          disabled={sending}
-          onPress={handleSend}
-        />
+        <PrimaryButton title="Send Link to Patient" icon="link-outline" onPress={() => setShowSend(true)} />
       </SafeAreaView>
+
+      <SendLinkModal
+        visible={showSend}
+        patient={patient}
+        sending={sending}
+        onClose={() => setShowSend(false)}
+        onSend={handleSend}
+      />
 
       <LinkSentModal
         visible={!!sentLink}
         link={sentLink}
         patientName={patient.name}
-        // TODO (step 2): navigate to the "Investigation Link Details" screen with sentLink.id
-        onViewLinks={() => setSentLink(null)}
+        onViewLinks={() => {
+          const id = sentLink.id;
+          setSentLink(null);
+          openLink(id); // "View Sent Links" opens that link's details directly
+        }}
       />
     </View>
   );
