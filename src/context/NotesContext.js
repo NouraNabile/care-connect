@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { TODAY } from '../data/mock';
 
-const NotesContext = createContext(null);
-
+// Notes kept in a tiny module-level store (same reason and same API as VisitsContext.js):
+// useNotes() -> { notes, addNote, updateNote, deleteNote }. Replaced by a notes service later.
 const SEED = [
   {
     id: 'n1',
@@ -15,40 +15,46 @@ const SEED = [
   },
 ];
 
-const nowTime = () =>
-  new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+let notes = SEED;
+const listeners = new Set();
+const emit = () => listeners.forEach((l) => l());
+const subscribe = (l) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const getNotes = () => notes;
+const set = (next) => {
+  notes = next; // always a new array
+  emit();
+};
 
-export function NotesProvider({ children }) {
-  const [notes, setNotes] = useState(SEED);
+const nowTime = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
-  const addNote = ({ title, body, date, attachment }) => {
-    const note = {
-      id: 'n' + Date.now(),
-      title: title?.trim() || 'Untitled note',
-      body,
-      date: date || TODAY,
-      time: nowTime(),
-      attachment: attachment || null,
-      createdBy: 'Dr. Rasha',
-    };
-    setNotes((prev) => [note, ...prev]);
-    return note;
+function addNote({ title, body, date, attachment }) {
+  const note = {
+    id: 'n' + Date.now(),
+    title: title?.trim() || 'Untitled note',
+    body,
+    date: date || TODAY,
+    time: nowTime(),
+    attachment: attachment || null,
+    createdBy: 'Dr. Rasha',
   };
-
-  const updateNote = (id, values) =>
-    setNotes((prev) =>
-      prev.map((n) =>
-        n.id === id ? { ...n, ...values, title: values.title?.trim() || 'Untitled note' } : n
-      )
-    );
-
-  const deleteNote = (id) => setNotes((prev) => prev.filter((n) => n.id !== id));
-
-  return (
-    <NotesContext.Provider value={{ notes, addNote, updateNote, deleteNote }}>
-      {children}
-    </NotesContext.Provider>
-  );
+  set([note, ...notes]);
+  return note;
 }
 
-export const useNotes = () => useContext(NotesContext);
+const updateNote = (id, values) =>
+  set(notes.map((n) => (n.id === id ? { ...n, ...values, title: values.title?.trim() || 'Untitled note' } : n)));
+
+const deleteNote = (id) => set(notes.filter((n) => n.id !== id));
+
+// Kept so src/app/_layout.js does not have to change; it just renders its children now.
+export function NotesProvider({ children }) {
+  return children;
+}
+
+export function useNotes() {
+  const list = useSyncExternalStore(subscribe, getNotes, getNotes);
+  return { notes: list, addNote, updateNote, deleteNote };
+}
