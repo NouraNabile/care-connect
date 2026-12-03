@@ -7,17 +7,25 @@ import TabBar from '../components/TabBar';
 import InfoRow from '../components/InfoRow';
 import VisitCard from '../components/VisitCard';
 import HistoryTab from '../components/HistoryTab';
-import { callNumber } from '../utils/phone';
+import { callNumber, formatNationalPhone } from '../utils/phone';
+import { LoadingState, ErrorState } from '../components/StateViews';
+import { useAsync } from '../hooks/useAsync';
+import { getPatient } from '../services/patientsService';
+import { initialsOf } from '../utils/avatar';
+import { formatISODate } from '../utils/date';
 import InvestigationTab from '../components/InvestigationTab';
 import { COLORS } from '../constants/theme';
 import { useVisits } from '../context/VisitsContext';
-import { PATIENT } from '../data/mock';
 
 const TABS = ['Overview', 'Visits', 'History', 'Investigation'];
 
 export default function Patient() {
   const router = useRouter();
-  const { tab: tabParam } = useLocalSearchParams();
+  const { id, tab: tabParam } = useLocalSearchParams();
+  // The patient comes from the id in the route (Schedule, Patient List and Dashboard all pass it).
+  // No id -> patient 1 so older links keep working.
+  const { data: patient, loading, error, reload } = useAsync(() => getPatient(String(id || '1')), [id]);
+  const cap = (t = '') => t.charAt(0).toUpperCase() + t.slice(1);
   const { visits } = useVisits();
   const [tab, setTab] = useState(TABS.includes(tabParam) ? tabParam : 'Overview');
   const lastCompleted = visits.find((v) => v.status === 'Completed');
@@ -33,19 +41,25 @@ export default function Patient() {
   return (
     <View style={styles.screen}>
       <PatientHeader
-        name={PATIENT.name}
-        initials={PATIENT.initials}
-        subtitle={`${PATIENT.gender} • ${PATIENT.age} Years`}
+        name={patient?.name || ''}
+        initials={patient ? initialsOf(patient.name) : ''}
+        subtitle={patient ? `${cap(patient.gender)} • ${patient.age} Years` : ''}
         onBack={() => router.back()}
-        onCall={() => callNumber(PATIENT.phone)}
+        onCall={() => callNumber(patient?.phone)}
       />
 
       <View style={styles.body}>
+        {loading ? (
+          <LoadingState />
+        ) : error ? (
+          <ErrorState message="Could not load this patient" onRetry={reload} />
+        ) : (
+        <>
         <TabBar tabs={TABS} active={tab} onChange={setTab} />
 
         {/* History / Investigation manage their own scrolling + loading state */}
-        {tab === 'History' && <HistoryTab patientId={PATIENT.id} />}
-        {tab === 'Investigation' && <InvestigationTab patient={PATIENT} />}
+        {tab === 'History' && <HistoryTab patientId={patient.id} />}
+        {tab === 'Investigation' && <InvestigationTab patient={patient} />}
 
         {(tab === 'Overview' || tab === 'Visits') && (
         <ScrollView contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
@@ -59,12 +73,12 @@ export default function Patient() {
                 </TouchableOpacity>
               </View>
               <View style={styles.card}>
-                <InfoRow icon="call-outline" label="Phone Number" value={PATIENT.phone} />
-                <InfoRow icon="calendar-outline" label="Age" value={`${PATIENT.age} Years`} />
-                <InfoRow icon="person-outline" label="Gender" value={PATIENT.gender} />
-                <InfoRow icon="time-outline" label="First Visit" value={PATIENT.firstVisit} />
-                <InfoRow icon="calendar-number-outline" label="Next Visit" value={PATIENT.nextVisit} />
-                <InfoRow icon="card-outline" label="Patient ID" value={PATIENT.patientId} last />
+                <InfoRow icon="call-outline" label="Phone Number" value={formatNationalPhone(patient.phone)} />
+                <InfoRow icon="calendar-outline" label="Age" value={`${patient.age} Years`} />
+                <InfoRow icon="person-outline" label="Gender" value={cap(patient.gender)} />
+                <InfoRow icon="time-outline" label="First Visit" value={formatISODate(patient.firstVisitAt)} />
+                <InfoRow icon="calendar-number-outline" label="Next Visit" value={formatISODate(patient.nextVisitAt)} />
+                <InfoRow icon="card-outline" label="Patient ID" value={patient.code} last />
               </View>
 
               <Text style={[styles.section, { marginTop: 20, marginBottom: 10 }]}>Visit Summary</Text>
@@ -88,7 +102,7 @@ export default function Patient() {
                 <TouchableOpacity
                   style={styles.newBtn}
                   activeOpacity={0.85}
-                  onPress={() => router.push('/new-visit')}
+                  onPress={() => router.push({ pathname: '/patient-file', params: { patientId: patient.id } })}
                 >
                   <Ionicons name="add" size={14} color={COLORS.white} />
                   <Text style={styles.newText}> New Visit</Text>
@@ -106,6 +120,8 @@ export default function Patient() {
           )}
 
         </ScrollView>
+        )}
+        </>
         )}
       </View>
     </View>

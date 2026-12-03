@@ -24,6 +24,7 @@ import { emptyForm, validate, toPayload, historyToForm } from '../utils/patientF
 import { normalizePhone } from '../utils/phone';
 import { getHistory } from '../services/investigationsService';
 import { createVisit } from '../services/visitsService';
+import { getPatient } from '../services/patientsService';
 import { sendLink } from '../services/linksService';
 import { copyText } from '../utils/clipboard';
 
@@ -51,12 +52,12 @@ export default function PatientFile() {
   const [sentLink, setSentLink] = useState(null);
 
   // ---- leaving with unsaved changes: ask first (header back, swipe and Android back all land here) ----
-  const initial = useRef(JSON.stringify(form)).current;
+  const initial = useRef(JSON.stringify(form)); // the 'nothing changed yet' snapshot
   const dirty = useRef(false);
   const bypass = useRef(false);
   const pendingAction = useRef(null);
   const [showDiscard, setShowDiscard] = useState(false);
-  dirty.current = JSON.stringify(form) !== initial;
+  dirty.current = JSON.stringify(form) !== initial.current;
 
   useEffect(
     () =>
@@ -68,6 +69,28 @@ export default function PatientFile() {
       }),
     [navigation]
   );
+
+  // Opened from a patient's page (?patientId=): start with that patient and their last history filled in.
+  // The snapshot is reset afterwards so a pre-filled form is not counted as "unsaved changes".
+  useEffect(() => {
+    if (!params.patientId) return;
+    (async () => {
+      try {
+        const pid = String(params.patientId);
+        const [p, items] = await Promise.all([getPatient(pid), getHistory(pid)]);
+        const next = {
+          ...emptyForm(form.startsAt),
+          patient: { id: p.id, name: p.name, age: String(p.age), phone: p.phone, gender: p.gender, email: p.email || '' },
+          history: historyToForm(items),
+        };
+        initial.current = JSON.stringify(next);
+        setForm(next);
+      } catch (e) {
+        // the doctor can still fill the form by hand
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const leave = () => {
     bypass.current = true;
@@ -120,6 +143,8 @@ export default function PatientFile() {
       await createVisit(toPayload(form, { draft: false, visitId: draft?.id }));
       setShowSuccess(true); // closes by itself, then onSuccessDone runs
     } catch (e) {
+      // someone else took the chosen time while this form was open: ask for another one
+      if (e?.code === 'SLOT_TAKEN') setErrors((x) => ({ ...x, startsAt: 'This time was just taken, please choose another' }));
       Alert.alert('Could not save', e?.message || 'Please check your connection and try again.');
     } finally {
       setSaving(false);

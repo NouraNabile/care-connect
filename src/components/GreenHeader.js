@@ -10,9 +10,13 @@ export default function GreenHeader({ title, onBack, right }) {
   return (
     <SafeAreaView edges={['top']} style={styles.wrap}>
       <View style={styles.row}>
-        <TouchableOpacity onPress={onBack} hitSlop={10} style={styles.side}>
-          <Ionicons name="arrow-back" size={20} color={COLORS.white} />
-        </TouchableOpacity>
+        {onBack ? (
+          <TouchableOpacity onPress={onBack} hitSlop={10} style={styles.side}>
+            <Ionicons name="arrow-back" size={20} color={COLORS.white} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.side} /> // root tab screens have no back arrow
+        )}
         <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>

@@ -17,12 +17,12 @@ export const PATIENT = {
 export const TODAY = '31 May 2026';
 
 export const APPOINTMENTS = [
-  { id: '1', time: '09:00 AM', initials: 'AM', name: 'Ali Mohamed', age: 28, gender: 'Male', status: 'In Session', color: '#0B3D20' },
-  { id: '2', time: '09:15 AM', initials: 'SA', name: 'Sarah Ahmed', age: 28, gender: 'Female', status: 'Waiting', color: '#F28B30' },
-  { id: '3', time: '09:30 AM', initials: 'MA', name: 'Mohamed Adel', age: 40, gender: 'Male', status: 'Waiting', color: '#8E44AD' },
-  { id: '4', time: '10:00 AM', initials: 'HA', name: 'Hana Ali', age: 32, gender: 'Female', status: 'Waiting', color: '#D63384' },
-  { id: '5', time: '10:15 AM', initials: 'MA', name: 'Mostafa Anwar', age: 45, gender: 'Male', status: 'Waiting', color: '#1E9E5A' },
-  { id: '6', time: '10:30 AM', initials: 'OK', name: 'Omar Khaled', age: 38, gender: 'Male', status: 'Waiting', color: '#1E9E5A' },
+  { id: '1', patientId: '1', visitType: 'Follow Up', time: '09:00 AM', initials: 'AM', name: 'Ali Mohamed', age: 28, gender: 'Male', status: 'In Session', color: '#0B3D20' },
+  { id: '2', patientId: '2', visitType: 'New Patient', time: '09:15 AM', initials: 'SA', name: 'Sarah Ahmed', age: 28, gender: 'Female', status: 'Waiting', color: '#F28B30' },
+  { id: '3', patientId: '3', visitType: 'Follow Up', time: '09:30 AM', initials: 'MA', name: 'Mohamed Adel', age: 40, gender: 'Male', status: 'Waiting', color: '#8E44AD' },
+  { id: '4', patientId: '4', visitType: 'Follow Up', time: '10:00 AM', initials: 'HA', name: 'Hana Ali', age: 32, gender: 'Female', status: 'Waiting', color: '#D63384' },
+  { id: '5', patientId: '7', visitType: 'Follow Up', time: '10:15 AM', initials: 'MA', name: 'Mostafa Anwar', age: 45, gender: 'Male', status: 'Waiting', color: '#1E9E5A' },
+  { id: '6', patientId: '8', visitType: 'New Patient', time: '10:30 AM', initials: 'OK', name: 'Omar Khaled', age: 38, gender: 'Male', status: 'Waiting', color: '#1E9E5A' },
 ];
 
 export const VISITS = [
@@ -133,11 +133,40 @@ export const LINK_FILES = [
 // patientType: 'new' | 'existing'.
 export const PATIENTS = [
   { id: '1', name: 'Ali Mohamed', age: 28, gender: 'male', phone: '01001234567', email: 'ali.mohamed@example.com', patientType: 'new', lastVisitAt: '2026-05-22' },
-  { id: '2', name: 'Sara Ahmed', age: 32, gender: 'female', phone: '01112345678', email: 'sara.ahmed@example.com', patientType: 'existing', lastVisitAt: '2026-05-20' },
+  { id: '2', name: 'Sarah Ahmed', age: 28, gender: 'female', phone: '01112345678', email: 'sara.ahmed@example.com', patientType: 'existing', lastVisitAt: '2026-05-20' },
   { id: '3', name: 'Mohamed Adel', age: 40, gender: 'male', phone: '01223456789', email: null, patientType: 'new', lastVisitAt: '2026-05-18' },
-  { id: '4', name: 'Heba Ali', age: 32, gender: 'female', phone: '01034567890', email: 'heba.ali@example.com', patientType: 'existing', lastVisitAt: '2026-05-17' },
+  { id: '4', name: 'Hana Ali', age: 32, gender: 'female', phone: '01034567890', email: 'heba.ali@example.com', patientType: 'existing', lastVisitAt: '2026-05-17' },
   { id: '5', name: 'Yasmin Emad', age: 26, gender: 'female', phone: '01545678901', email: null, patientType: 'existing', lastVisitAt: '2026-05-15' },
   { id: '6', name: 'Omar Hassan', age: 45, gender: 'male', phone: '01056789012', email: null, patientType: 'existing', lastVisitAt: '2026-05-14' },
   { id: '7', name: 'Mostafa Anwar', age: 45, gender: 'male', phone: '01167890123', email: null, patientType: 'existing', lastVisitAt: '2026-05-12' },
-  { id: '8', name: 'Omar Khaled', age: 29, gender: 'male', phone: '01278901234', email: null, patientType: 'existing', lastVisitAt: '2026-05-10' },
+  { id: '8', name: 'Omar Khaled', age: 38, gender: 'male', phone: '01278901234', email: null, patientType: 'existing', lastVisitAt: '2026-05-10' },
 ];
+
+// ---------------------------------------------------------------------------
+// 42 patients (14 new + 28 existing) so Patient List can be tested with search,
+// tabs and paging. The first 8 are the hand-written ones above.
+// ---------------------------------------------------------------------------
+const FIRST = ['Ahmed','Mona','Khaled','Nour','Youssef','Salma','Karim','Laila','Hassan','Dina','Tarek','Rana','Mahmoud','Farida','Ibrahim','Aya','Walid','Mariam','Samir','Hagar','Adel','Reem','Hany','Jana','Fady','Noha','Sherif','Basma','Amr','Nada','Osama','Rawan','Ziad','Habiba'];
+const LAST = ['Hassan','Mostafa','Ibrahim','Salem','Fathy','Nabil','Gamal','Saleh','Farouk','Zaki','Samy','Kamel','Lotfy','Hegazy','Ramadan','Mansour','Shawky','Abdallah','Fouad','Helmy','Naguib','Soliman','Badr','Tawfik','Yehia','Anwar','Metwally','Sabry','Darwish','Amin','Selim','Wahba','Ghoneim','Hamdy'];
+const shift = (ymd, days) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+const generated = FIRST.map((f, i) => ({
+  id: String(9 + i),
+  name: `${f} ${LAST[i]}`,
+  age: 20 + ((i * 7) % 45),
+  gender: i % 2 === 0 ? 'male' : 'female',
+  phone: '010' + String((1234567 + i * 7654321) % 100000000).padStart(8, '0'),
+  email: null,
+  patientType: i < 12 ? 'new' : 'existing',
+  lastVisitAt: shift('2026-05-09', -i),
+}));
+
+// Full patient records as the API returns them (raw values; the UI formats them).
+export const ALL_PATIENTS = [...PATIENTS, ...generated].map((p, i) => ({
+  ...p,
+  code: p.id === '1' ? 'PT-000123' : `PT-${String(100 + i).padStart(6, '0')}`,
+  firstVisitAt: p.id === '1' ? '2025-08-22' : shift(p.lastVisitAt, -200),
+  nextVisitAt: p.id === '1' ? '2026-08-29' : shift(p.lastVisitAt, 14),
+}));
