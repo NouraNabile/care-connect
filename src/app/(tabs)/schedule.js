@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import AppointmentCard from '../../components/AppointmentCard';
+import MenuButton from '../../components/MenuButton';
+import BellButton from '../../components/BellButton';
 import EmptyState from '../../components/EmptyState';
 import { LoadingState, ErrorState } from '../../components/StateViews';
 import { useAsync } from '../../hooks/useAsync';
@@ -22,9 +24,9 @@ export default function Schedule() {
     <View style={styles.screen}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }}>
         <View style={styles.header}>
-          <Ionicons name="menu" size={24} color={COLORS.text} />
+          <MenuButton />
           <Text style={styles.title}>Schedule</Text>
-          <Ionicons name="notifications-outline" size={22} color={COLORS.green} />
+          <BellButton />
         </View>
       </SafeAreaView>
 

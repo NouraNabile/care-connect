@@ -1,11 +1,10 @@
 import { USE_MOCK } from './config';
 import { http } from './http';
 import { ALL_PATIENTS } from '../data/mock';
-import { visits, newVisitId, findPatient, busyVisits, overlaps, ymdOf } from '../data/mockDb';
+import { CLINIC, visits, newVisitId, findPatient, busyVisits, overlaps, ymdOf } from '../data/mockDb';
 import { normalizePhone } from '../utils/phone';
 
 const wait = (ms = 700) => new Promise((resolve) => setTimeout(resolve, ms));
-const VISIT_MINUTES = 30;
 
 // Error the screens can recognise: the chosen time was taken by someone else in the meantime.
 function slotTaken() {
@@ -55,7 +54,7 @@ export async function createVisit(payload) {
     }
 
     // 2) the visit
-    const endsAt = startsAt ? new Date(new Date(startsAt).getTime() + VISIT_MINUTES * 60000).toISOString() : null;
+    const endsAt = startsAt ? new Date(new Date(startsAt).getTime() + CLINIC.slotMinutes * 60000).toISOString() : null;
     if (!draft) assertFree(startsAt, endsAt, visitId);
     let v = visitId ? visits.find((x) => x.id === visitId) : null;
     if (!v) {

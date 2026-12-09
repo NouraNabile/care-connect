@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import WeekStrip from '../../components/WeekStrip';
+import MenuButton from '../../components/MenuButton';
 import StatusBadge from '../../components/StatusBadge';
 import DateTimeSheet from '../../components/DateTimeSheet';
 import AppointmentActionsSheet from '../../components/AppointmentActionsSheet';
@@ -15,7 +16,7 @@ import { getDay } from '../../services/calendarService';
 import { rescheduleVisit, cancelVisit, markNoShow } from '../../services/visitsService';
 import { buildTimeline, layoutTimeline, nowOffset, durationLabel, minuteLabel, minuteToIso } from '../../utils/timeline';
 import { TYPE_STYLE, FREE_STYLE, BREAK_STYLE, STATUS_LABEL } from '../../utils/visitTypes';
-import { startOfDay, toYMD, formatDate } from '../../utils/date';
+import { startOfDay, toYMD, formatDate, fromYMD } from '../../utils/date';
 import { COLORS } from '../../constants/theme';
 
 const TIME_COL = 58; // width of the time labels on the left
@@ -26,7 +27,12 @@ const TIME_COL = 58; // width of the time labels on the left
 //   Break (gold)  -> the clinic's break (comes from the clinic settings)
 export default function CalendarTab() {
   const router = useRouter();
-  const [day, setDay] = useState(() => startOfDay(new Date()));
+  const params = useLocalSearchParams();
+  const [day, setDay] = useState(() => (params.date ? fromYMD(String(params.date)) : startOfDay(new Date())));
+  // a notification can send the doctor to a specific day (?date=YYYY-MM-DD) while this tab is already open
+  useEffect(() => {
+    if (params.date) setDay(fromYMD(String(params.date)));
+  }, [params.date]);
   const ymd = toYMD(day);
   const { data, loading, error, reload } = useAsync(() => getDay(ymd), [ymd]);
   useRefreshOnFocus(reload); // e.g. after booking in Patient File
@@ -80,7 +86,7 @@ export default function CalendarTab() {
     <View style={{ flex: 1, backgroundColor: COLORS.white }}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }}>
         <View style={styles.header}>
-          <Ionicons name="menu" size={24} color={COLORS.text} />
+          <MenuButton />
           <Text style={styles.title}>Calendar</Text>
         </View>
         <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>

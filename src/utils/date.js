@@ -40,3 +40,23 @@ export const formatISOTime = (iso) => formatTime(new Date(iso));
 
 // ISO string -> '22 Aug 2026 · 10:30 AM'
 export const formatISODateTime = (iso) => `${formatISODate(iso)} · ${formatISOTime(iso)}`;
+
+// '2026-05-31' -> Date at local midnight
+export const fromYMD = (ymd) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+// ISO datetime -> 'Just now' / '5 min ago' / '2 h ago' / 'Yesterday' / '3 days ago' / '22 Aug 2026'
+export function timeAgo(iso, now = Date.now()) {
+  const sec = (now - new Date(iso).getTime()) / 1000;
+  if (sec < 60) return 'Just now';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} h ago`;
+  const days = Math.floor(h / 24);
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  return formatISODate(iso);
+}

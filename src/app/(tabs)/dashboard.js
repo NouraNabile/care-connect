@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import BellButton from '../../components/BellButton';
 import { useRouter } from 'expo-router';
 import GreenHeader from '../../components/GreenHeader';
 import PeriodSelect from '../../components/PeriodSelect';
@@ -47,29 +47,14 @@ export default function Dashboard() {
 
   return (
     <View style={styles.screen}>
-      <GreenHeader
-        title="Dashboard"
-        right={
-          <Ionicons
-            name="notifications-outline"
-            size={20}
-            color={COLORS.white}
-          />
-        }
-      />
+      <GreenHeader title="Dashboard" right={<BellButton light />} />
 
-      <ScrollView
-        style={styles.body}
-        contentContainerStyle={{ padding: 16, paddingBottom: 30 }}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={styles.body} contentContainerStyle={{ padding: 16, paddingBottom: 30 }} showsVerticalScrollIndicator={false}>
         <PeriodSelect
           variant="box"
           value={range}
           onChange={setRange}
-          label={
-            range === "today" ? `Today, ${formatDate(new Date())}` : caption
-          }
+          label={range === 'today' ? `Today, ${formatDate(new Date())}` : caption}
         />
 
         {/* ---------- overview ---------- */}
@@ -79,30 +64,14 @@ export default function Dashboard() {
         ) : (
           <>
             <View style={styles.row}>
-              <StatCard
-                label="Total Visits"
-                value={o?.totalVisits}
-                caption={caption}
-              />
+              <StatCard label="Total Visits" value={o?.totalVisits} caption={caption} />
               <View style={{ width: 10 }} />
-              <StatCard
-                label="New Patients"
-                value={o?.newPatients}
-                caption={caption}
-              />
+              <StatCard label="New Patients" value={o?.newPatients} caption={caption} />
             </View>
             <View style={[styles.row, { marginTop: 10 }]}>
-              <StatCard
-                label="Follow Ups"
-                value={o?.followUps}
-                caption={caption}
-              />
+              <StatCard label="Follow Ups" value={o?.followUps} caption={caption} />
               <View style={{ width: 10 }} />
-              <StatCard
-                label="Total Investigations"
-                value={o?.totalInvestigations}
-                caption={caption}
-              />
+              <StatCard label="Total Investigations" value={o?.totalInvestigations} caption={caption} />
             </View>
           </>
         )}
@@ -123,46 +92,22 @@ export default function Dashboard() {
                 size={104}
                 strokeWidth={14}
                 segments={[
-                  // استخدام Number() || 0 يضمن عدم مرور undefined أو null
-                  {
-                    value: Number(summary.data.newPatients) || 0,
-                    color: COLORS.green,
-                  },
-                  {
-                    value: Number(summary.data.existingPatients) || 0,
-                    color: COLORS.gold,
-                  },
+                  { value: summary.data.newPatients, color: COLORS.green },
+                  { value: summary.data.existingPatients, color: COLORS.gold },
                 ]}
               >
-                <Text style={styles.donutTotal}>
-                  {Number(summary.data.totalPatients) || 0}
-                </Text>
+                <Text style={styles.donutTotal}>{summary.data.totalPatients}</Text>
                 <Text style={styles.donutCaption}>TOTAL PATIENTS</Text>
               </DonutChart>
               <View style={{ flex: 1, marginLeft: 18 }}>
-                <Legend
-                  color={COLORS.green}
-                  label="New Patients"
-                  count={summary.data.newPatients}
-                  pct={pctSummary[0]}
-                />
-                <Legend
-                  color={COLORS.gold}
-                  label="Existing Patients"
-                  count={summary.data.existingPatients}
-                  pct={pctSummary[1]}
-                />
+                <Legend color={COLORS.green} label="New Patients" count={summary.data.newPatients} pct={pctSummary[0]} />
+                <Legend color={COLORS.gold} label="Existing Patients" count={summary.data.existingPatients} pct={pctSummary[1]} />
               </View>
             </View>
           )}
           <TouchableOpacity
             style={styles.viewDetails}
-            onPress={() =>
-              router.push({
-                pathname: "/patients-summary",
-                params: { range: summaryRange },
-              })
-            }
+            onPress={() => router.push({ pathname: '/patients-summary', params: { range: summaryRange } })}
           >
             <Text style={styles.viewDetailsText}>View Details</Text>
           </TouchableOpacity>
@@ -172,12 +117,7 @@ export default function Dashboard() {
         <TouchableOpacity
           activeOpacity={0.9}
           style={styles.card}
-          onPress={() =>
-            router.push({
-              pathname: "/visit-trends",
-              params: { range: trendRange },
-            })
-          }
+          onPress={() => router.push({ pathname: '/visit-trends', params: { range: trendRange } })}
         >
           <View style={styles.cardHead}>
             <Text style={styles.cardTitle}>Visit Trends</Text>
@@ -194,20 +134,12 @@ export default function Dashboard() {
                   <Text style={styles.bigNumber}>{t.totalVisits}</Text>
                   <Text style={styles.small}>Total Visits</Text>
                 </View>
-                <ChangeBadge
-                  current={t.totalVisits}
-                  previous={t.previousTotalVisits}
-                  compare={COMPARE_LABEL[trendRange]}
-                />
+                <ChangeBadge current={t.totalVisits} previous={t.previousTotalVisits} compare={COMPARE_LABEL[trendRange]} />
               </View>
               {t.totalVisits === 0 ? (
                 <Text style={styles.empty}>No visits in this period</Text>
               ) : (
-                <LineChart
-                  points={t.points}
-                  granularity={t.granularity}
-                  height={90}
-                />
+                <LineChart points={t.points} granularity={t.granularity} height={90} />
               )}
             </>
           )}
@@ -216,10 +148,7 @@ export default function Dashboard() {
         {/* ---------- today's schedule ---------- */}
         <View style={[styles.cardHead, { marginTop: 22 }]}>
           <Text style={styles.cardTitle}>Today's Schedule</Text>
-          <TouchableOpacity
-            onPress={() => router.navigate("/schedule")}
-            hitSlop={8}
-          >
+          <TouchableOpacity onPress={() => router.navigate('/schedule')} hitSlop={8}>
             <Text style={styles.viewAll}>View all</Text>
           </TouchableOpacity>
         </View>
@@ -231,21 +160,14 @@ export default function Dashboard() {
           ) : today.data.length === 0 ? (
             <Text style={styles.empty}>No appointments today</Text>
           ) : (
-            today.data
-              .slice(0, 3)
-              .map((a, i, arr) => (
-                <ScheduleRowCompact
-                  key={a.id}
-                  item={a}
-                  last={i === arr.length - 1}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/patient",
-                      params: { id: a.patientId },
-                    })
-                  }
-                />
-              ))
+            today.data.slice(0, 3).map((a, i, arr) => (
+              <ScheduleRowCompact
+                key={a.id}
+                item={a}
+                last={i === arr.length - 1}
+                onPress={() => router.push({ pathname: '/patient', params: { id: a.patientId } })}
+              />
+            ))
           )}
         </View>
       </ScrollView>
